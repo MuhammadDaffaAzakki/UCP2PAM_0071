@@ -48,6 +48,10 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             _uiState.value = AuthUiState.Error("Semua kolom wajib diisi.")
             return
         }
+        if (username.trim().length < 2) {
+            _uiState.value = AuthUiState.Error("Username minimal 2 karakter.")
+            return
+        }
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             when (val result = repository.register(username.trim(), email.trim(), password)) {

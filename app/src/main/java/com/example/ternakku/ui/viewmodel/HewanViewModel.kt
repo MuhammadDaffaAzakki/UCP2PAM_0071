@@ -79,9 +79,25 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
         hargaText: String,
         status: String
     ) {
-        val harga = hargaText.toLongOrNull()
-        if (nama.isBlank() || jenis.isBlank() || tanggalLahir.isBlank() || harga == null || harga <= 0) {
-            _actionState.value = HewanActionUiState.Error("Pastikan semua field terisi dan harga berupa angka valid.")
+        val rawHarga = hargaText.filter { it.isDigit() }.toLongOrNull()
+        if (nama.isBlank()) {
+            _actionState.value = HewanActionUiState.Error("Nama hewan tidak boleh kosong.")
+            return
+        }
+        if (nama.trim().length < 4) {
+            _actionState.value = HewanActionUiState.Error("Nama hewan minimal 4 karakter.")
+            return
+        }
+        if (jenis.isBlank()) {
+            _actionState.value = HewanActionUiState.Error("Jenis hewan tidak boleh kosong.")
+            return
+        }
+        if (tanggalLahir.isBlank()) {
+            _actionState.value = HewanActionUiState.Error("Tanggal lahir wajib dipilih.")
+            return
+        }
+        if (rawHarga == null || rawHarga < 1000) {
+            _actionState.value = HewanActionUiState.Error("Harga minimal adalah Rp1.000.")
             return
         }
 
@@ -91,7 +107,7 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
                 nama = nama.trim(),
                 jenis = jenis.trim(),
                 tanggalLahir = tanggalLahir.trim(),
-                harga = harga,
+                harga = rawHarga,
                 status = status.trim()
             )
             when (val result = repository.createHewan(request)) {
@@ -115,9 +131,25 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
         hargaText: String,
         status: String
     ) {
-        val harga = hargaText.toLongOrNull()
-        if (nama.isBlank() || jenis.isBlank() || tanggalLahir.isBlank() || harga == null || harga <= 0) {
-            _actionState.value = HewanActionUiState.Error("Pastikan semua field terisi dan harga berupa angka valid.")
+        val rawHarga = hargaText.filter { it.isDigit() }.toLongOrNull()
+        if (nama.isBlank()) {
+            _actionState.value = HewanActionUiState.Error("Nama hewan tidak boleh kosong.")
+            return
+        }
+        if (nama.trim().length < 4) {
+            _actionState.value = HewanActionUiState.Error("Nama hewan minimal 4 karakter.")
+            return
+        }
+        if (jenis.isBlank()) {
+            _actionState.value = HewanActionUiState.Error("Jenis hewan tidak boleh kosong.")
+            return
+        }
+        if (tanggalLahir.isBlank()) {
+            _actionState.value = HewanActionUiState.Error("Tanggal lahir wajib dipilih.")
+            return
+        }
+        if (rawHarga == null || rawHarga < 1000) {
+            _actionState.value = HewanActionUiState.Error("Harga minimal adalah Rp1.000.")
             return
         }
 
@@ -127,7 +159,7 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
                 nama = nama.trim(),
                 jenis = jenis.trim(),
                 tanggalLahir = tanggalLahir.trim(),
-                harga = harga,
+                harga = rawHarga,
                 status = status.trim()
             )
             when (val result = repository.updateHewan(id, request)) {

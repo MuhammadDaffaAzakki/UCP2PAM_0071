@@ -1,5 +1,6 @@
 package com.example.ternakku.ui.screen.hewan
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,15 +14,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,7 +48,12 @@ import com.example.ternakku.ui.components.TernakTopAppBar
 import com.example.ternakku.ui.viewmodel.HewanActionUiState
 import com.example.ternakku.ui.viewmodel.HewanDetailUiState
 import com.example.ternakku.ui.viewmodel.HewanViewModel
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormHewanScreen(
     hewanId: Int? = null,
@@ -57,6 +72,9 @@ fun FormHewanScreen(
     var status by remember { mutableStateOf("tersedia") }
     var isFormInitialized by remember { mutableStateOf(!isEditMode) }
 
+    var showDatePicker by remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState()
+
     LaunchedEffect(hewanId) {
         hewanViewModel.resetActionState()
         if (hewanId != null) {
@@ -72,7 +90,7 @@ fun FormHewanScreen(
             nama = hewan.nama
             jenis = hewan.jenis
             tanggalLahir = hewan.tanggalLahir
-            hargaText = hewan.harga.toString()
+            hargaText = NumberFormat.getInstance(Locale.forLanguageTag("id-ID")).format(hewan.harga)
             status = hewan.status
             isFormInitialized = true
         }
@@ -128,7 +146,7 @@ fun FormHewanScreen(
                 OutlinedTextField(
                     value = nama,
                     onValueChange = { nama = it },
-                    label = { Text("Nama Hewan") },
+                    label = { Text("Nama Hewan (Minimal 4 karakter)") },
                     placeholder = { Text("Contoh: Sapi Limousin") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -145,18 +163,55 @@ fun FormHewanScreen(
 
                 OutlinedTextField(
                     value = tanggalLahir,
-                    onValueChange = { tanggalLahir = it },
-                    label = { Text("Tanggal Lahir (YYYY-MM-DD)") },
-                    placeholder = { Text("Contoh: 2024-05-20") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tanggal Lahir") },
+                    placeholder = { Text("Pilih tanggal lahir hewan") },
+                    trailingIcon = {
+                        IconButton(onClick = { showDatePicker = true }) {
+                            Icon(Icons.Default.DateRange, contentDescription = "Pilih Tanggal")
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showDatePicker = true }
                 )
+
+                if (showDatePicker) {
+                    DatePickerDialog(
+                        onDismissRequest = { showDatePicker = false },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    datePickerState.selectedDateMillis?.let { millis ->
+                                        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                                        tanggalLahir = formatter.format(Date(millis))
+                                    }
+                                    showDatePicker = false
+                                }
+                            ) { Text("OK") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDatePicker = false }) { Text("Batal") }
+                        }
+                    ) {
+                        DatePicker(state = datePickerState)
+                    }
+                }
 
                 OutlinedTextField(
                     value = hargaText,
-                    onValueChange = { hargaText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Harga (Rp)") },
-                    placeholder = { Text("Contoh: 25000000") },
+                    onValueChange = { input ->
+                        val digits = input.filter { it.isDigit() }
+                        hargaText = if (digits.isNotEmpty()) {
+                            val num = digits.toLongOrNull() ?: 0L
+                            NumberFormat.getInstance(Locale.forLanguageTag("id-ID")).format(num)
+                        } else {
+                            ""
+                        }
+                    },
+                    label = { Text("Harga (Rp) - Minimal Rp1.000") },
+                    placeholder = { Text("Contoh: 25.000.000") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
