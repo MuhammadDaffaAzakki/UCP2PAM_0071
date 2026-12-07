@@ -22,7 +22,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -152,14 +155,40 @@ fun FormHewanScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                OutlinedTextField(
-                    value = jenis,
-                    onValueChange = { jenis = it },
-                    label = { Text("Jenis Hewan") },
-                    placeholder = { Text("Contoh: Sapi / Kambing / Domba") },
-                    singleLine = true,
+                var jenisExpanded by remember { mutableStateOf(false) }
+                val jenisOptions = listOf("Sapi", "Kambing", "Domba", "Ayam")
+
+                ExposedDropdownMenuBox(
+                    expanded = jenisExpanded,
+                    onExpandedChange = { jenisExpanded = !jenisExpanded },
                     modifier = Modifier.fillMaxWidth()
-                )
+                ) {
+                    OutlinedTextField(
+                        value = jenis,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Jenis Hewan") },
+                        placeholder = { Text("Pilih jenis hewan") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = jenisExpanded) },
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = jenisExpanded,
+                        onDismissRequest = { jenisExpanded = false }
+                    ) {
+                        jenisOptions.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option) },
+                                onClick = {
+                                    jenis = option
+                                    jenisExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
 
                 OutlinedTextField(
                     value = tanggalLahir,
