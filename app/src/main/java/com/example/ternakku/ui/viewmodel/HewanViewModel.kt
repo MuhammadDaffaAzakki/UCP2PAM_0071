@@ -148,7 +148,7 @@ class HewanViewModel(private val repository: HewanRepository) : ViewModel() {
             _actionState.value = HewanActionUiState.Loading
             when (val result = repository.deleteHewan(id)) {
                 is ApiResult.Success -> {
-                    _actionState.value = HewanActionUiState.Success(result.message)
+                    _actionState.value = HewanActionUiState.Success(result.data)
                     loadAllHewan()
                 }
                 is ApiResult.Error -> {
